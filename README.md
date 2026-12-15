@@ -112,6 +112,8 @@ Send the token as `Authorization: Bearer <token>`. Any `401` means the device wa
 ```bash
 npm run typecheck
 npm run lint
-npm test          # Jest (jest-expo preset): offline queue and QR checks
+npm test          # Jest (jest-expo preset): offline queue, QR checks and the scan request
 npx expo-doctor
 ```
+
+GitHub Actions runs the type check, lint and tests on every push and pull request (`.github/workflows/tests.yml`).
