@@ -7,5 +7,6 @@ export const colors = {
   success: '#1e8e3e',
   warning: '#b26a00',
   danger: '#c62828',
+  neutral: '#3d4a63', // undone scans
   white: '#ffffff',
 };

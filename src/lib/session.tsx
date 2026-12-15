@@ -1,19 +1,21 @@
+import { api } from './api';
 import { storage } from './storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-// Everything the scanner needs to stay signed in, kept in the device keychain/keystore (see storage.ts).
+// Everything the scanner needs to stay enrolled, kept in the device keychain/keystore (see storage.ts).
 export type Session = {
   serverUrl: string;
   token: string;
-  username: string;
+  deviceId: number;
+  deviceName: string;
   school: string;
 };
 
-type Prefs = { facing: 'front' | 'back'; lastServerUrl: string; lastEmail: string };
+type Prefs = { facing: 'front' | 'back'; lastServerUrl: string; lastDeviceName: string };
 
 const SESSION_KEY = 'smnhs.session';
 const PREFS_KEY = 'smnhs.prefs';
-const DEFAULT_PREFS: Prefs = { facing: 'front', lastServerUrl: '', lastEmail: '' };
+const DEFAULT_PREFS: Prefs = { facing: 'front', lastServerUrl: '', lastDeviceName: '' };
 
 type SessionContextValue = {
   loading: boolean;
@@ -35,6 +37,16 @@ async function readJson<T>(key: string): Promise<T | null> {
   }
 }
 
+function isSession(value: any): value is Session {
+  return (
+    !!value &&
+    typeof value.serverUrl === 'string' &&
+    typeof value.token === 'string' &&
+    typeof value.deviceId === 'number' &&
+    typeof value.deviceName === 'string'
+  );
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
@@ -42,12 +54,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const [storedSession, storedPrefs] = await Promise.all([
-        readJson<Session>(SESSION_KEY),
-        readJson<Prefs>(PREFS_KEY),
-      ]);
-      setSession(storedSession);
-      setPrefs({ ...DEFAULT_PREFS, ...storedPrefs });
+      const [stored, storedPrefs] = await Promise.all([readJson<any>(SESSION_KEY), readJson<any>(PREFS_KEY)]);
+
+      if (stored && !isSession(stored)) {
+        // A session from the old admin email/password sign-in (it has `username`
+        // instead of a device). That login no longer exists: revoke the old token
+        // if the server still accepts it, and start setup again.
+        if (typeof stored.serverUrl === 'string' && typeof stored.token === 'string') {
+          api.logout(stored.serverUrl, stored.token).catch(() => {});
+        }
+        await storage.remove(SESSION_KEY).catch(() => {});
+      }
+
+      setSession(isSession(stored) ? stored : null);
+      setPrefs({
+        facing: storedPrefs?.facing === 'back' ? 'back' : 'front',
+        lastServerUrl: typeof storedPrefs?.lastServerUrl === 'string' ? storedPrefs.lastServerUrl : '',
+        lastDeviceName: typeof storedPrefs?.lastDeviceName === 'string' ? storedPrefs.lastDeviceName : '',
+      });
       setLoading(false);
     })();
   }, []);
