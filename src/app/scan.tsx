@@ -19,7 +19,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, ApiError, classifyScanError, type Employee, type ScanResult, type TodayEntry } from '../lib/api';
 import { confirmDestructive, notify } from '../lib/dialog';
-import { cardLabel, looksLikeEmployeeCard, NOT_A_CARD_MESSAGE } from '../lib/qr';
+import { cardLabel, looksLikeSchoolCard, NOT_A_CARD_MESSAGE } from '../lib/qr';
 import { toIsoWithOffset, type Sender } from '../lib/queue';
 import { scanQueue, useScanQueue } from '../lib/scanQueue';
 import { useSession } from '../lib/session';
@@ -285,7 +285,7 @@ export default function Scan() {
       const scanned_at = toIsoWithOffset(new Date());
 
       try {
-        if (!looksLikeEmployeeCard(code)) {
+        if (!looksLikeSchoolCard(code)) {
           show({ tone: 'error', heading: 'Not recorded', message: NOT_A_CARD_MESSAGE });
           return;
         }

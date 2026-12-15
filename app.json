@@ -28,7 +28,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to scan employee QR cards.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to scan school ID cards.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true

@@ -1,11 +1,13 @@
 // Client for the Laravel scanner API (routes/api.php in the qrsmnhs repo).
 import { toIsoWithOffset, type SendOutcome } from './queue';
 
+/** The person on the card: an employee, or a learner (id "L12", position = class). */
 export type Employee = {
-  id: number;
+  id: number | string;
   name: string;
   position: string;
   photo_url: string | null;
+  kind?: 'employee' | 'learner';
 };
 
 /** Accepted scans (HTTP 200). */

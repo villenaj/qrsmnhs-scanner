@@ -27,7 +27,7 @@ If a scan can't reach the server (no connection, server error, or the server is 
 
 A strip under the clock shows how many scans are waiting. Tap it to see them, send them now, or see **problems**: saved scans the server refused for good (unknown or invalid card, deactivated employee, a card that was replaced, or too old). Those are not recorded; the guard can read why and clear the list. While scans are waiting, new scans queue up behind them so they reach the server in order.
 
-Offline, the app can't check a card's signature, but anything that isn't shaped like an SMNHS card (`SMNHS1:…` or `SMNHS2:…`) is rejected straight away with "Not an SMNHS employee card".
+Offline, the app can't check a card's signature, but anything that isn't shaped like an SMNHS card (`SMNHS1:…` or `SMNHS2:…` for employees, `SMNHSL1:…` for learners) is rejected straight away with "Not an SMNHS ID card". Learner scans show the learner's grade and section in place of a position, and the server notifies their parents.
 
 ### Undo
 
