@@ -99,7 +99,7 @@ All endpoints are under `/api/scanner` and need the `Accept: application/json` h
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/enroll` | `code` (setup code), `device_name`. Returns `token`, `device`, `school`. 422 for a wrong or expired code, 429 when throttled |
-| POST | `/scan` | `code` (the QR text), `client_id` (a UUID per scan, reused on retries), `scanned_at` (only for saved offline scans). 200 with `status` `recorded` / `duplicate` / `complete`, plus `scan_id` and `can_undo`; 422 `invalid` / `inactive` / `replaced` / `too_old`; 404 `unknown` |
+| POST | `/scan` | `code` (the QR text), `client_id` (a UUID per scan, reused on retries), `scanned_at` (only for saved offline scans) and `sent_at` (the phone's clock when sending a saved scan; the server uses it to correct a wrong phone clock). 200 with `status` `recorded` / `duplicate` / `complete`, plus `scan_id` and `can_undo`; 422 `invalid` / `inactive` / `replaced` / `too_old`; 404 `unknown` |
 | POST | `/scans/{scan_id}/undo` | Removes a scan made by this device within the last 2 minutes |
 | GET | `/today` | Today's scans, newest first |
 | GET | `/me` | This device and the server time |

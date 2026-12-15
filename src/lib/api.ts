@@ -1,5 +1,5 @@
 // Client for the Laravel scanner API (routes/api.php in the qrsmnhs repo).
-import type { SendOutcome } from './queue';
+import { toIsoWithOffset, type SendOutcome } from './queue';
 
 export type Employee = {
   id: number;
@@ -143,9 +143,17 @@ export const api = {
   logout: (serverUrl: string, token: string) =>
     request<{ message: string }>(serverUrl, '/logout', { method: 'POST', token }),
 
-  /** Send scanned_at only for scans that were queued offline; live scans use the server clock. */
+  /**
+   * Send scanned_at only for scans that were queued offline; live scans use the server clock.
+   * Saved scans also carry sent_at, the phone's clock right now, so the server can tell
+   * whether the phone's clock is wrong and correct the scan time.
+   */
   scan: (serverUrl: string, token: string, scan: { code: string; client_id: string; scanned_at?: string }) =>
-    request<ScanResult>(serverUrl, '/scan', { method: 'POST', token, body: scan }),
+    request<ScanResult>(serverUrl, '/scan', {
+      method: 'POST',
+      token,
+      body: scan.scanned_at ? { ...scan, sent_at: toIsoWithOffset(new Date()) } : scan,
+    }),
 
   undo: (serverUrl: string, token: string, scanId: number) =>
     request<{ message: string; slot: string }>(serverUrl, `/scans/${scanId}/undo`, {
